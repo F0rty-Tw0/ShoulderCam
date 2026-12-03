@@ -6,6 +6,8 @@ All releases: **1.3.x (current)** · [1.2.x](archive/changelog/1.2.md) · [1.1.x
 
 ## [Unreleased]
 
+- Updated for the latest World of Warcraft patch (interface 120105 → 120107).
+
 ## [1.3.0] - 2026-11-09
 
 - Middle-click the minimap button to swap shoulders.
