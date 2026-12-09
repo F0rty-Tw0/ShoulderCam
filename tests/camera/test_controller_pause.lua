@@ -44,6 +44,20 @@ local function test_landing_restores_camera_and_zoom()
   Assert.equal(W.cvars.test_cameraOverShoulder, "1")
 end
 
+local function test_taxi_zeroes_head_movement_until_landing()
+  local W = Helper.setup({ headMovement = 0.5 })
+  W.Fire("PLAYER_ENTERING_WORLD")
+  Assert.equal(W.cvars.test_cameraHeadMovementStrength, "0.5")
+
+  W.onTaxi = true
+  W.Fire("PLAYER_CONTROL_LOST")
+  Assert.equal(W.cvars.test_cameraHeadMovementStrength, "0")
+
+  W.onTaxi = false
+  W.Fire("PLAYER_CONTROL_GAINED")
+  Assert.equal(W.cvars.test_cameraHeadMovementStrength, "0.5")
+end
+
 local function test_losing_control_off_taxi_changes_nothing()
   local W = setupOnFoot()
   Helper.clearLogs(W)
@@ -135,6 +149,7 @@ end
 return function()
   test_taxi_start_puts_camera_back()
   test_landing_restores_camera_and_zoom()
+  test_taxi_zeroes_head_movement_until_landing()
   test_losing_control_off_taxi_changes_nothing()
   test_other_units_vehicle_changes_nothing()
   test_vehicle_ride_pauses_and_leaving_resumes()
