@@ -6,6 +6,8 @@ All releases: **1.3.x (current)** · [1.2.x](archive/changelog/1.2.md) · [1.1.x
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-10
+
 - Added a Follow head movement slider on the Camera feel tab: the camera can sway with your character's head.
 - Added Pause on flight paths and vehicles (on by default): the camera goes back behind you while you fly a flight path or ride a vehicle, and returns when the ride ends. Turn it off on the General tab.
 

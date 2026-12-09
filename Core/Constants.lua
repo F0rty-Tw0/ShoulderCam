@@ -4,7 +4,7 @@ if type(ns) ~= "table" then
 end
 
 local Constants = {
-  VERSION = "v1.3.1",
+  VERSION = "v1.3.2",
   -- Name players see; the folder, saved variables and slash commands keep "ShoulderCam".
   DISPLAY_NAME = "Shoulder Cam",
 
