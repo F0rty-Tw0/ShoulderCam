@@ -24,7 +24,7 @@ local HEAD_MOVEMENT_CVAR = "test_cameraHeadMovementStrength"
 local ZOOM_SPEED_CVAR = "cameraZoomSpeed"
 local DEFAULTS_KEY = "*defaults"
 
--- Written on every apply while not Off: { CVar, setting key }.
+-- Written on every apply while not Off or Paused: { CVar, setting key }.
 local GLOBAL_CVARS = {
   { "test_cameraTargetFocusEnemyStrengthYaw", "focusYaw" },
   { "test_cameraTargetFocusInteractStrengthYaw", "focusYaw" },
@@ -42,6 +42,7 @@ local EVENT_KEYS = {
   combatEnabled = true,
   mountedEnabled = true,
   indoorsEnabled = true,
+  pauseOnTaxi = true,
   druidForms = true,
   [DEFAULTS_KEY] = true,
 }
@@ -64,7 +65,7 @@ end
 
 local function updateEvents()
   local isDruid = select(2, _G.UnitClass("player")) == "DRUID"
-  local wanted = Mode.Events(db, isDruid, _G.IsIndoors ~= nil)
+  local wanted = Mode.Events(db, isDruid, _G.IsIndoors ~= nil, _G.UnitInVehicle ~= nil)
   for event in pairs(registered) do
     if not wanted[event] then
       frame:UnregisterEvent(event)
@@ -72,7 +73,7 @@ local function updateEvents()
     end
   end
   for event in pairs(wanted) do
-    if not registered[event] then
+    if not registered[event] and FlavorCompat.IsEventKnown(event) then
       frame:RegisterEvent(event)
       registered[event] = true
     end
@@ -143,7 +144,7 @@ function Controller.Apply(reason, key)
     ZoomMemory.Cancel()
   end
   activeMode = mode
-  if mode == "off" then
+  if mode == "off" or mode == "paused" then
     applyOff()
     return
   end
