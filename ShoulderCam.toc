@@ -33,6 +33,7 @@ Camera/Mode.lua
 Camera/Offset.lua
 Camera/Zoom.lua
 Camera/ZoomMemory.lua
+Camera/NpcZoom.lua
 Camera/Controller.lua
 Settings/Widgets.lua
 Settings/Panel.lua
