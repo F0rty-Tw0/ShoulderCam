@@ -176,6 +176,21 @@ local function test_talk_again_during_return_keeps_first_distance()
   Assert.equal(Zoom.Destination(), 20)
 end
 
+local function test_talk_inside_distance_after_a_return_stays_put()
+  local W, db = setup()
+  talk(W, db)
+  NpcZoom.OnEvent("GOSSIP_CLOSED", db)
+  W.Advance(CLOSE_DELAY)
+  settle(W, 20)
+  W.zoom = 3
+
+  NpcZoom.OnEvent("GOSSIP_SHOW", db)
+  NpcZoom.OnEvent("GOSSIP_CLOSED", db)
+  W.Advance(CLOSE_DELAY)
+
+  Assert.equal(starts(W), 0)
+end
+
 local function test_no_npc_or_player_unit_is_ignored()
   local W, db = setup()
 
@@ -275,6 +290,7 @@ return function()
   test_close_while_idle_is_ignored()
   test_return_goes_to_running_zoom_target()
   test_talk_again_during_return_keeps_first_distance()
+  test_talk_inside_distance_after_a_return_stays_put()
   test_no_npc_or_player_unit_is_ignored()
   test_distance_change_waits_for_next_conversation()
   test_forget_while_talking_stays_put()
