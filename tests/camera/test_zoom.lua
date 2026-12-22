@@ -182,7 +182,31 @@ local function test_cancel_stops_movement_and_timer()
   Assert.equal(Zoom.IsRunning(), false)
 end
 
+local function test_destination_is_running_target_else_current_zoom()
+  local W = setup()
+  W.zoom = 10
+  Assert.equal(Zoom.Destination(), 10)
+
+  Zoom.To(39, TRANSITION_SPEED, SCROLL_SPEED)
+  Assert.equal(Zoom.Destination(), 39)
+
+  W.zoom = 20
+  Zoom.Cancel()
+  Assert.equal(Zoom.Destination(), 20)
+end
+
+local function test_destination_after_finished_transition_is_current_zoom()
+  local W = setup()
+  startOutTransition(W)
+  W.Advance(1)
+  W.zoom = 38
+
+  Assert.equal(Zoom.Destination(), 38)
+end
+
 return function()
+  test_destination_is_running_target_else_current_zoom()
+  test_destination_after_finished_transition_is_current_zoom()
   test_starts_moving_out_at_speed_ratio()
   test_moves_in_when_target_is_closer()
   test_stops_both_directions_when_timer_fires()
