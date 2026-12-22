@@ -6,8 +6,10 @@ end
 local Constants = ns.Constants or require("ShoulderCam.Core.Constants")
 
 local DRUID_MOUNT_FORMS = Constants.DRUID_MOUNT_FORMS
+local NPC_OPEN_EVENTS = Constants.NPC_OPEN_EVENTS
+local NPC_CLOSE_EVENTS = Constants.NPC_CLOSE_EVENTS
 
--- Picks the active mode (SPEC.md → Modes) and the events that can change it.
+-- Picks the active mode (SPEC.md → Modes) and the events the settings need.
 local Mode = {
   -- Per-mode setting keys are "<setting><suffix>", e.g. offsetCombat.
   SUFFIX = { onFoot = "OnFoot", indoors = "Indoors", combat = "Combat", mounted = "Mounted" },
@@ -86,6 +88,14 @@ function Mode.Events(db, isDruid, canDetectIndoors, canDetectVehicle)
       for _, event in ipairs(VEHICLE_EVENTS) do
         events[event] = true
       end
+    end
+  end
+  if db.npcZoom then
+    for event in pairs(NPC_OPEN_EVENTS) do
+      events[event] = true
+    end
+    for event in pairs(NPC_CLOSE_EVENTS) do
+      events[event] = true
     end
   end
   return events

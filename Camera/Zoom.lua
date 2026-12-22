@@ -19,6 +19,7 @@ local Zoom = { own = false }
 
 local timer
 local direction -- "Out" or "In" while a transition runs
+local destination -- the running transition's target distance
 
 local function ownCall(fn, ...)
   Zoom.own = true
@@ -34,10 +35,16 @@ local function clear()
   timer:Cancel()
   timer = nil
   direction = nil
+  destination = nil
 end
 
 function Zoom.IsRunning()
   return timer ~= nil
+end
+
+-- Where the camera is heading, or where it is while nothing moves it.
+function Zoom.Destination()
+  return destination or _G.GetCameraZoom()
 end
 
 function Zoom.Cancel()
@@ -51,6 +58,7 @@ end
 local function finish(target)
   timer = nil
   direction = nil
+  destination = nil
   ownCall(_G.MoveViewOutStop)
   ownCall(_G.MoveViewInStop)
   local remaining = target - _G.GetCameraZoom()
@@ -68,6 +76,7 @@ function Zoom.To(target, transitionSpeed, scrollSpeed)
     return nil
   end
   direction = difference > 0 and "Out" or "In"
+  destination = target
   ownCall(_G["MoveView" .. direction .. "Start"], transitionSpeed / scrollSpeed)
   local duration = abs(difference) / transitionSpeed
   timer = _G.C_Timer.NewTimer(duration, function()

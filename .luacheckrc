@@ -86,6 +86,8 @@ read_globals = {
   "UnitOnTaxi",
   "UnitInVehicle",
   "UnitClass",
+  "UnitExists",
+  "UnitIsPlayer",
 
   -- WoW: Forever global that throws for unknown modules
   "require",

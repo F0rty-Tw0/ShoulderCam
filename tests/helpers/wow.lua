@@ -419,6 +419,13 @@ local function installPlayer(W)
   rawset(_G, "UnitInVehicle", function(unit)
     return unit == "player" and W.inVehicle == true
   end)
+  -- W.npc: nil = no one to talk to, "npc", or "player" (a quest shared by a player).
+  rawset(_G, "UnitExists", function(unit)
+    return unit == "npc" and W.npc ~= nil
+  end)
+  rawset(_G, "UnitIsPlayer", function(unit)
+    return unit == "npc" and W.npc == "player"
+  end)
   rawset(_G, "C_EventUtils", {
     IsEventValid = function(event)
       return not W.unknownEvents[event]

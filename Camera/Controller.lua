@@ -10,6 +10,7 @@ local Mode = ns.Mode or require("ShoulderCam.Camera.Mode")
 local Offset = ns.Offset or require("ShoulderCam.Camera.Offset")
 local Zoom = ns.Zoom or require("ShoulderCam.Camera.Zoom")
 local ZoomMemory = ns.ZoomMemory or require("ShoulderCam.Camera.ZoomMemory")
+local NpcZoom = ns.NpcZoom or require("ShoulderCam.Camera.NpcZoom")
 
 local ipairs = ipairs
 local min = math.min
@@ -17,6 +18,8 @@ local pairs = pairs
 local select = select
 
 local ZOOM_FACTOR_YARDS = Constants.ZOOM_FACTOR_YARDS
+local NPC_OPEN_EVENTS = Constants.NPC_OPEN_EVENTS
+local NPC_CLOSE_EVENTS = Constants.NPC_CLOSE_EVENTS
 local ENEMY_CVAR = "test_cameraTargetFocusEnemyEnable"
 local INTERACT_CVAR = "test_cameraTargetFocusInteractEnable"
 local PITCH_CVAR = "test_cameraDynamicPitch"
@@ -36,7 +39,7 @@ local GLOBAL_CVARS = {
   { "test_cameraDynamicPitchBaseFovPadFlying", "pitchFlying" },
 }
 
--- Settings that change which events can switch the mode.
+-- Settings that change which events are registered.
 local EVENT_KEYS = {
   enabled = true,
   combatEnabled = true,
@@ -44,6 +47,7 @@ local EVENT_KEYS = {
   indoorsEnabled = true,
   pauseOnTaxi = true,
   druidForms = true,
+  npcZoom = true,
   [DEFAULTS_KEY] = true,
 }
 
@@ -90,6 +94,18 @@ local function applyOff()
   CVar.Set(HEAD_MOVEMENT_CVAR, 0)
 end
 
+-- Ends an NPC conversation around `apply`, which may cancel a running zoom:
+-- the camera still goes back to where it was before the conversation.
+local function endNpcZoom(apply)
+  local distance = NpcZoom.Stop()
+  if apply then
+    apply()
+  end
+  if distance then
+    NpcZoom.Return(distance, db)
+  end
+end
+
 local function applyGlobals()
   CVar.Set("CameraKeepCharacterCentered", 0)
   CVar.Set("CameraReduceUnexpectedMovement", 0)
@@ -108,6 +124,7 @@ local function zoomTo(suffix)
   if not db["zoom" .. suffix] then
     return nil
   end
+  NpcZoom.Forget()
   local target = min(db["distance" .. suffix], db.maxDistance)
   return Zoom.To(target, db.transitionSpeed, db.scrollSpeed)
 end
@@ -145,7 +162,7 @@ function Controller.Apply(reason, key)
   end
   activeMode = mode
   if mode == "off" or mode == "paused" then
-    applyOff()
+    endNpcZoom(applyOff)
     return
   end
   applyGlobals()
@@ -164,6 +181,9 @@ function Controller.OnSettingChanged(key)
     CVar.Set(ZOOM_SPEED_CVAR, db.scrollSpeed)
   end
   Controller.Apply("setting", key)
+  if not db.npcZoom and NpcZoom.IsActive() then
+    endNpcZoom()
+  end
 end
 
 function Controller.ActiveMode()
@@ -175,15 +195,29 @@ local function onEvent(_self, event)
   if event == "SPELL_UPDATE_USABLE" and (_G.IsIndoors() == true) == lastIndoors then
     return
   end
+  -- NPC windows never change the mode; Off and Paused leave the zoom alone.
+  if NPC_OPEN_EVENTS[event] or NPC_CLOSE_EVENTS[event] then
+    if Mode.SUFFIX[activeMode] then
+      NpcZoom.OnEvent(event, db)
+    end
+    return
+  end
   if event == "PLAYER_ENTERING_WORLD" then
+    -- No window survives a loading screen, even if its close event never came.
+    endNpcZoom()
     Controller.Apply("enter_world")
   else
     Controller.Apply("event")
   end
 end
 
--- A manual zoom binds the remember-zoom save to the mode active right now.
+-- A manual zoom binds the remember-zoom save to the mode active right now,
+-- except while talking to an NPC: that distance belongs to the conversation.
 local function onManualZoom()
+  NpcZoom.Forget()
+  if NpcZoom.IsActive() then
+    return
+  end
   local suffix = Mode.SUFFIX[activeMode]
   if suffix and db["remember" .. suffix] then
     ZoomMemory.Start(suffix)
