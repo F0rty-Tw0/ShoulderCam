@@ -20,6 +20,8 @@ local SPEC = {
   { "pitchStrength", 0.4, 0, 1, 0.05 },
   { "pitchDown", 0.25, 0, 1, 0.05 },
   { "pitchFlying", 0.75, 0, 1, 0.05 },
+  { "npcZoom", false },
+  { "npcDistance", 5, 1, 39, 0.5 },
   { "combatEnabled", false },
   { "mountedEnabled", false },
   { "druidForms", true },
@@ -170,6 +172,7 @@ local function test_parents_are_earlier_plain_checkboxes_on_same_tab()
     end
   end
   Assert.equal(Defaults.byKey.distanceOnFoot.parent, "zoomOnFoot")
+  Assert.equal(Defaults.byKey.npcDistance.parent, "npcZoom")
 end
 
 local function test_units_per_spec()
@@ -179,6 +182,7 @@ local function test_units_per_spec()
     distanceCombat = "yd",
     distanceMounted = "yd",
     distanceIndoors = "yd",
+    npcDistance = "yd",
     offsetTime = "s",
     focusYaw = "%",
     focusPitch = "%",
