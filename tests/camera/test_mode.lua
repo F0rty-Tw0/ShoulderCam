@@ -236,6 +236,19 @@ local function test_no_pause_events_when_disabled()
   Assert.equal(eventList(Mode.Events(db, false, false, true)), "PLAYER_ENTERING_WORLD")
 end
 
+local NPC_EVENTS = { "GOSSIP_SHOW", "GOSSIP_CLOSED", "QUEST_GREETING", "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE", "QUEST_FINISHED" }
+
+local function test_npc_events_only_while_option_and_addon_on()
+  local on = Mode.Events(newDb({ npcZoom = true }), false, false, false)
+  local optionOff = Mode.Events(newDb(), false, false, false)
+  local addonOff = Mode.Events(newDb({ npcZoom = true, enabled = false }), false, false, false)
+  for _, event in ipairs(NPC_EVENTS) do
+    Assert.equal(on[event], true, event)
+    Assert.equal(optionOff[event], nil, event)
+    Assert.equal(addonOff[event], nil, event)
+  end
+end
+
 local function test_suffix_builds_per_mode_keys()
   Assert.equal("offset" .. Mode.SUFFIX.onFoot, "offsetOnFoot")
   Assert.equal("offset" .. Mode.SUFFIX.combat, "offsetCombat")
@@ -278,5 +291,6 @@ return function()
   test_vehicle_events_when_detectable()
   test_no_pause_events_when_option_off()
   test_no_pause_events_when_disabled()
+  test_npc_events_only_while_option_and_addon_on()
   test_suffix_builds_per_mode_keys()
 end

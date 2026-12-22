@@ -24,6 +24,18 @@ local Constants = {
   DISTANCE_MAX = 39,
   ZOOM_FACTOR_YARDS = 15,
 
+  -- NPC zoom: the window each event opens or closes, and the seconds a closed
+  -- window may take to be replaced by the next page before the camera returns.
+  NPC_OPEN_EVENTS = {
+    GOSSIP_SHOW = "chat",
+    QUEST_GREETING = "quest",
+    QUEST_DETAIL = "quest",
+    QUEST_PROGRESS = "quest",
+    QUEST_COMPLETE = "quest",
+  },
+  NPC_CLOSE_EVENTS = { GOSSIP_CLOSED = "chat", QUEST_FINISHED = "quest" },
+  NPC_CLOSE_DELAY = 0.5,
+
   -- Shoulder offset animation runs at 30 Hz.
   OFFSET_TICK = 1 / 30,
 
