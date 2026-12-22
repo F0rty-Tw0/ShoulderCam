@@ -18,14 +18,14 @@
 - **Smooth moves.** The camera glides to each mode's zoom distance and slides over to the shoulder instead of snapping.
 - **Remembers your zoom.** Scroll to a distance you like and that mode keeps it.
 - **No nag popup.** The "experimental feature" warning stays away.
-- **It stays out of the way.** No per-frame updates, no libraries. Timers run only while the camera is moving.
+- **It stays out of the way.** No per-frame updates, no libraries. Timers run only while the camera is moving, plus a half-second wait when an NPC window closes.
 
 ## Settings
 
 Options > AddOns > Shoulder Cam, or type `/shouldercam` (or `/shc`). `/shc toggle` and `/shc swap` turn the camera on or off and swap the shoulder, and work in macros. Each says in chat what it changed. Every change takes effect immediately. Hover any option to see what it does.
 
 - **General** tab: turn the addon on or off, pause it on flight paths and vehicles, zoom speeds, max camera distance and shoulder offset.
-- **Camera feel** tab: how strongly the camera turns toward your target and tilts, and how much it follows your character's head movement.
+- **Camera feel** tab: how strongly the camera turns toward your target and tilts, and how much it follows your character's head movement. It can also zoom in while you talk to an NPC (off by default).
 - **On foot**, **Indoors**, **Combat** and **Mounted** tabs: each situation's own camera. The Indoors camera (off by default) keeps the camera close inside buildings and caves. Druid travel forms can count as mounted.
 
 <p align="center">
@@ -46,7 +46,7 @@ Retail, Classic Era, TBC, Wrath, Cata, Mists Classic and WoW: Forever. If a game
 ## Performance
 
 - No per-frame updates: zoom uses the game's own camera movement, and the shoulder slide runs on a short timer that stops when it arrives.
-- Mount and combat events are listened to only while that mode is turned on.
+- Mount, combat and NPC window events are listened to only while the matching option is turned on.
 - Switching modes changes only the camera settings that actually differ.
 - Each settings tab is built the first time you open it.
 

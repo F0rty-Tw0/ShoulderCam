@@ -6,6 +6,8 @@ All releases: **1.3.x (current)** · [1.2.x](archive/changelog/1.2.md) · [1.1.x
 
 ## [Unreleased]
 
+- Added Zoom in on NPCs (off by default): the camera moves closer while you talk to an NPC or read their quest, then goes back. Turn it on and set the distance on the Camera feel tab.
+
 ## [1.3.2] - 2026-12-10
 
 - Added a Follow head movement slider on the Camera feel tab: the camera can sway with your character's head.
