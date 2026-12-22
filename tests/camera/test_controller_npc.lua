@@ -187,6 +187,25 @@ local function test_off_cancels_ordinary_mode_zoom()
   Assert.equal(Zoom.IsRunning(), false)
 end
 
+local function test_loading_screen_without_close_event_returns()
+  local W = setupTalking({ zoomOnFoot = false })
+
+  W.Fire("PLAYER_ENTERING_WORLD")
+
+  Assert.equal(NpcZoom.IsActive(), false)
+  Assert.equal(Zoom.Destination(), 39)
+end
+
+local function test_loading_screen_mode_zoom_wins_over_return()
+  local W, db = setupTalking()
+  db.distanceOnFoot = 30
+
+  W.Fire("PLAYER_ENTERING_WORLD")
+
+  Assert.equal(NpcZoom.IsActive(), false)
+  Assert.equal(Zoom.Destination(), 30)
+end
+
 local function test_npc_events_ignored_while_paused()
   local W = setup()
   startFlight(W)
@@ -243,6 +262,8 @@ return function()
   test_flight_during_return_finishes_return()
   test_paused_then_off_during_return_finishes_return()
   test_off_cancels_ordinary_mode_zoom()
+  test_loading_screen_without_close_event_returns()
+  test_loading_screen_mode_zoom_wins_over_return()
   test_npc_events_ignored_while_paused()
   test_option_off_while_talking_returns()
   test_option_off_during_return_changes_nothing()

@@ -203,6 +203,8 @@ local function onEvent(_self, event)
     return
   end
   if event == "PLAYER_ENTERING_WORLD" then
+    -- No window survives a loading screen, even if its close event never came.
+    endNpcZoom()
     Controller.Apply("enter_world")
   else
     Controller.Apply("event")
