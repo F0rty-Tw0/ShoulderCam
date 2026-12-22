@@ -7,6 +7,7 @@ local FlavorCompat = require("ShoulderCam.Core.FlavorCompat")
 local Offset = require("ShoulderCam.Camera.Offset")
 local Zoom = require("ShoulderCam.Camera.Zoom")
 local ZoomMemory = require("ShoulderCam.Camera.ZoomMemory")
+local NpcZoom = require("ShoulderCam.Camera.NpcZoom")
 local Controller = require("ShoulderCam.Camera.Controller")
 
 local ControllerHelper = {}
@@ -15,6 +16,7 @@ function ControllerHelper.setup(overrides)
   Zoom.Cancel()
   Offset.Stop()
   ZoomMemory.Cancel()
+  NpcZoom.Stop()
   local W = Wow.Install()
   FlavorCompat.hasActionCam = true
   local db = {}
